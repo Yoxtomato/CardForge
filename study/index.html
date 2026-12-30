@@ -1,0 +1,273 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' data: blob:; frame-src cardforge-demo:">
+<title>学习集 · CardForge</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../node_modules/katex/dist/katex.min.css">
+<link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="notes.css">
+<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="mcp.css">
+<link rel="stylesheet" href="find-tags.css">
+<link rel="stylesheet" href="card-links.css">
+<link rel="stylesheet" href="pdf-text.css">
+<link rel="stylesheet" href="excerpt.css">
+<link rel="stylesheet" href="markdown.css">
+<link rel="stylesheet" href="image-viewer.css">
+<header>
+<button id="files" title="展开工作区" aria-label="切换工作区" aria-expanded="false" aria-controls="list">
+ <svg width="18" height="18" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M8 3v14M4.8 7h.5m-.5 3h.5"/></svg>
+</button>
+<button id="lang" aria-label="浏览和切换学习集" aria-expanded="false" aria-controls="catalog"><small>学习集</small><span id="studyTitle">CardForge</span></button>
+<button id="settings" hidden title="重命名学习集" aria-label="重命名学习集">···</button>
+<i></i><button id="pdfToggle">文档</button><button id="outlineToggle">大纲</button>
+<button id="addPdf" hidden>＋ 添加 PDF</button>
+<div id="noteTools" hidden>
+ <button id="newCard" class="accent" title="新建独立卡片">＋ 新建卡片</button>
+ <button id="undoCard" aria-label="撤销" title="撤销 Ctrl+Z">↶</button>
+ <button id="redoCard" aria-label="重做" title="重做 Ctrl+Y">↷</button>
+ <button id="findCard" aria-label="查找卡片" title="查找卡片 Ctrl+F"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="8" r="5.8"/><path d="M12.4 12.4 18 18"/></svg></button>
+</div>
+<div id="branchTools">
+ <button id="branches" aria-expanded="false" aria-controls="branchMenu">分支 <span>⌄</span></button>
+ <div id="branchMenu" hidden>
+  <b id="branchName"></b>
+  <button data-level="0">折叠此分支</button>
+  <button data-level="Infinity">展开此分支全部层级</button>
+  <div class="depth">展开到第 <button data-level="1">1</button><button data-level="2">2</button><button data-level="3">3</button><button data-level="4">4</button><button data-level="5">5</button> 层</div>
+  <hr>
+  <button data-all="close">折叠全部分支</button>
+  <button data-all="open">展开全部分支</button>
+  <hr>
+  <button id="arrangeMap" title="将独立分支按顺序纵向排列，可撤销">自动整理全图</button>
+ </div>
+</div>
+<strong id="kind">教学笔记</strong>
+<button id="mcp" title="连接本机 AI" aria-pressed="false">MCP</button>
+<button id="minus" title="缩小">−</button><button id="zoom" title="还原为 100%">100%</button><button id="plus" title="放大">＋</button>
+<button id="fit">全图</button><button id="home">居中</button>
+</header>
+<main id="map"><svg id="edges"></svg>
+ <svg id="relations" aria-hidden="true">
+  <defs><marker id="arrowTip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10 2 5Z" fill="#7353bd"/></marker></defs>
+  <g id="linkPaths"></g>
+ </svg>
+ <div id="cards"></div><div id="linkLabels"></div>
+ <section id="cover" hidden>
+  <svg width="76" height="52" viewBox="0 0 76 52" aria-hidden="true">
+   <path d="M24 26h9c10 0 2-17 14-17h5M33 26h24M33 26c10 0 2 17 14 17h5"/>
+   <rect x="2" y="17" width="25" height="18" rx="5" fill="#6b9ee0"/>
+   <rect x="49" y="3" width="22" height="12" rx="4" fill="#a9cefc"/>
+   <rect x="54" y="20" width="18" height="12" rx="4" fill="#f2c587"/>
+   <rect x="49" y="37" width="22" height="12" rx="4" fill="#90cabb"/>
+  </svg>
+  <h1 id="coverName"></h1>
+  <p>双击画布空白处，新建卡片</p>
+  <button id="coverDocs"></button>
+ </section>
+</main>
+<div id="hint">拖到卡片中心改层级　·　上下边缘排序　·　右键平移</div>
+<aside id="reader">
+<div id="bar"><select id="doc" aria-label="切换 PDF"></select><span id="pageLabel" hidden></span><button id="sm">−</button><button id="size" title="适应宽度">100%</button><button id="lg">＋</button><button id="hide" title="向左收起">〈</button></div>
+<div id="pages"></div><div id="handle"></div>
+</aside>
+<button id="open" hidden>文档 〉</button>
+<div id="excerptMenu" hidden role="toolbar" aria-label="选中文字">
+ <button id="copyQuote">复制</button>
+ <button id="makeExcerpt">摘录</button>
+ <button id="rootExcerpt" title="在画布上新建独立摘录卡片">独立卡片</button>
+ <div id="excerptColors" aria-label="高亮颜色"></div>
+</div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <defs>
+  <path id="folderIcon" d="M2 6.5A1.5 1.5 0 0 1 3.5 5H9l2.5 2.5h9A1.5 1.5 0 0 1 22 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5Z"/>
+  <path id="docIcon" d="M5 4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 2v6h5M9 12h6m-6 4h4"/>
+  <path id="arrowIcon" d="m9 6 6 6-6 6"/>
+  <path id="searchIcon" d="M17 10a7 7 0 1 0-14 0 7 7 0 0 0 14 0Zm-2 5 6 6"/>
+ </defs>
+</svg>
+<nav id="list" hidden aria-label="工作区">
+ <div class="libraryBar">
+  <b>工作区</b>
+  <button id="workspaceAdd" title="添加 PDF 到当前学习集" aria-label="添加 PDF">
+   <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
+  </button>
+  <button id="refreshFiles" title="刷新文件列表" aria-label="刷新文件列表">
+   <svg viewBox="0 0 24 24"><path d="M20.5 10A8.5 8.5 0 1 0 20 16M21 4v6h-6"/></svg>
+  </button>
+  <button id="collapseAll" title="折叠所有文件夹" aria-label="折叠所有文件夹">
+   <svg viewBox="0 0 24 24"><path d="m6 3 6 6 6-6M6 21l6-6 6 6"/></svg>
+  </button>
+ </div>
+ <label class="fileSearch">
+  <svg viewBox="0 0 24 24"><use href="#searchIcon"/></svg>
+  <input type="search" id="workspaceSearch" autocomplete="off" placeholder="搜索文件和文件夹" aria-label="搜索文件和文件夹">
+ </label>
+ <div id="bookList"></div>
+ <button id="workspaceSettings" aria-haspopup="dialog" aria-controls="preferences">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.6 1.9 1.1 2.5-.8 2 3.5-1.9 1.8v3.6l1.9 1.8-2 3.5-2.5-.8-1.9 1.1L14 22h-4l-.6-2.6-1.9-1.1-2.5.8-2-3.5 1.9-1.8v-3.6L3 8.4l2-3.5 2.5.8 1.9-1.1Z"/><circle cx="12" cy="12" r="3.4"/></svg>
+  设置
+ </button>
+</nav>
+<dialog id="preferences" aria-labelledby="preferencesTitle">
+ <div class="prefSidebar">
+  <h2 id="preferencesTitle">设置</h2>
+  <button id="operationsTab" aria-pressed="true" aria-controls="operationsPanel" autofocus>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>
+   操作设置
+  </button>
+  <button id="appearanceTab" aria-pressed="false" aria-controls="appearancePanel">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg>
+   外观设置
+  </button>
+ </div>
+ <section id="operationsPanel" aria-labelledby="operationsTab">
+  <h3>操作设置</h3>
+  <label class="prefRow">
+   <span>左键拖动卡片<small>拖到卡片中心改层级，上下边缘排序。按住 Alt 自由放置。</small></span>
+   <input id="dragRoots" type="checkbox" role="switch" checked>
+  </label>
+  <label class="prefRow">
+   滚轮缩放速度
+   <select id="wheelSpeed">
+    <option value="slow">慢</option>
+    <option value="normal" selected>标准</option>
+    <option value="fast">快</option>
+   </select>
+  </label>
+  <h4>快捷键<span>点击按键后输入新组合，Esc 取消</span></h4>
+  <div id="shortcutList"></div>
+  <p class="mouseTips">空白处左键框选　·　右键拖动画布　·　滚轮缩放</p>
+  <div class="prefStatus">
+   <span id="prefStatus" role="status">更改会自动保存在本机</span>
+   <button id="resetPreferences">恢复默认</button>
+  </div>
+ </section>
+ <section id="appearancePanel" aria-labelledby="appearanceTab" hidden>
+  <h3>外观设置</h3>
+  <p>暂时没有可调整的外观选项。</p>
+ </section>
+ <button id="closePreferences" aria-label="关闭设置" title="关闭设置 (Esc)">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+ </button>
+</dialog>
+<nav id="outline" hidden></nav>
+<nav id="catalog" aria-label="学习集列表" hidden>
+ <div class="libraryBar"><b>学习集</b><button id="browseFolder" title="打开本机或从其他电脑复制来的学习集文件夹">打开已有文件夹</button><button class="accent" id="createHere">＋ 新建学习集</button></div>
+ <input type="search" id="findStudy" autocomplete="off" placeholder="搜索学习集名称或文件夹" aria-label="搜索学习集">
+ <div id="studyResults"></div>
+ <button id="trashToggle" hidden>最近删除</button>
+ <div id="rootSettings">
+  <div>默认存储位置<small id="rootPath"></small></div>
+  <button id="defaultRoot" title="更改新建学习集的默认存储位置">更改</button>
+ </div>
+</nav>
+<div id="studyMenu" hidden>
+ <button id="openFolder">打开学习集文件夹</button>
+ <button id="relocateStudy" title="复制到新位置并切换到该副本，原文件夹会保留">更改存储位置…</button>
+ <button id="renameStudy">重命名…</button>
+ <hr>
+ <button id="deleteStudy">删除学习集</button>
+</div>
+<dialog id="removeStudy"><h2>删除学习集？</h2><b id="removeTitle"></b><p>文件夹和 PDF 会保留。可在「我的学习集」下方的「最近删除」中恢复。</p><footer><button id="keepStudy">取消</button><button id="confirmStudy" class="danger">删除</button></footer></dialog>
+<button id="emptyLibrary" hidden>浏览学习集</button>
+<div id="fileMenu" hidden><button id="revealPdf">打开 PDF 所在位置</button></div>
+<div id="noteMenu" role="toolbar" aria-label="卡片工具栏" hidden></div>
+<div id="quickAdd" hidden>
+ <button id="quickChild" title="新子卡片" aria-label="新子卡片"><svg viewBox="0 0 18 16"><rect x="1" y="1" width="10" height="6" rx="3"/><rect x="7" y="9" width="10" height="6" rx="3"/><path d="M4 7v3q0 2 3 2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+ <button id="quickSibling" title="新同级卡片" aria-label="新同级卡片"><svg viewBox="0 0 18 16"><rect x="4" y="1" width="12" height="6" rx="3"/><rect x="4" y="9" width="12" height="6" rx="3"/><path d="M5 4H2v8h3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+</div>
+<dialog id="tableViewer" class="markdown">
+ <form method="dialog"><strong>完整表格</strong><button aria-label="关闭表格">×</button></form>
+ <div class="mdScroll" tabindex="0"></div>
+</dialog>
+<input hidden id="importImage" type="file" accept="image/png,image/jpeg">
+<form id="noteEditor" hidden>
+ <input id="noteTitle" placeholder="卡片标题" aria-label="卡片标题" autocomplete="off">
+ <div id="mdTools">
+  <button type="button" id="formatBold" title="加粗 Ctrl+B" aria-label="加粗"><strong>B</strong></button>
+  <button type="button" id="formatList" title="插入无序列表">☷ 列表</button>
+  <button type="button" id="formatTable" title="插入 Markdown 表格">▦ 表格</button>
+  <button type="button" id="previewToggle" aria-pressed="true" title="有格式时在下方预览">实时预览</button>
+ </div>
+ <textarea id="noteBody" rows="2" placeholder="输入正文，支持 Markdown 和 LaTeX…" aria-label="卡片正文"></textarea>
+ <section id="demoPanel" hidden>
+  <div><strong>交互演示</strong><span>离线 HTML</span><button type="button" id="demoSample">插入声波示例</button></div>
+  <textarea id="demoSource" rows="9" spellcheck="false" aria-label="演示源码" placeholder="粘贴一段 HTML，样式和 JavaScript 写在同一个文件里。"></textarea>
+  <div class="demoHelp">保存后点「运行」。只运行你信任的代码。清空源码可移除演示。</div>
+ </section>
+ <div id="mathOptions" hidden>
+  <button type="button" id="insertInline">行内公式 <code>$…$</code></button>
+  <button type="button" id="insertBlock">独立公式 <code>$$…$$</code></button>
+ </div>
+ <section id="mathPanel" hidden>
+  <div id="mathCaption">公式预览</div>
+  <div id="mathPreview"></div>
+ </section>
+ <div id="editActions">
+  <button type="button" id="mathToggle" aria-expanded="false" aria-controls="mathOptions" title="在正文插入 LaTeX 公式"><i>ƒ</i> 公式</button>
+  <button type="button" id="demoToggle" aria-expanded="false" aria-controls="demoPanel" title="粘贴交互式 HTML 代码">演示</button>
+  <span id="noteCount"></span>
+  <button id="cancelNote" type="button" title="取消 Esc">取消</button>
+  <button id="saveNote" type="submit" title="完成 Ctrl+Enter">完成</button>
+ </div>
+ <div id="noteError" role="alert"></div>
+</form>
+<div id="pickTarget" hidden role="status">点击要跳转的卡片<button id="abandonLink">取消 Esc</button></div>
+<dialog id="linkDialog" aria-labelledby="linkTitle">
+ <form id="linkForm">
+  <h2 id="linkTitle">卡片跳转</h2>
+  <div class="linkPair"><span id="linkFrom"></span><strong id="linkArrow">→</strong><span id="linkTo"></span></div>
+  <label for="linkLabel">虚线标注</label>
+  <input id="linkLabel" autocomplete="off" placeholder="可选，例如「推导过程」">
+  <label class="linkOption"><input type="checkbox" id="linkBoth"> 双向跳转</label>
+  <p id="linkError" role="alert"></p>
+  <footer><button type="button" id="linkRemove">解除链接</button><button type="button" id="linkCancel">取消</button><button class="primary" id="linkSave" type="submit">保存</button></footer>
+ </form>
+</dialog>
+<dialog id="formulaViewer" aria-label="查看完整公式">
+ <form method="dialog"><strong>完整公式</strong><button aria-label="关闭公式" title="关闭 Esc">×</button></form>
+ <div class="mathScroll" tabindex="0"></div>
+</dialog>
+<dialog id="deleteNote">
+ <h2>删除卡片？</h2><p id="deleteSummary"></p>
+ <footer><button id="keepNote">取消</button><button class="danger" id="confirmDelete">删除</button></footer>
+</dialog>
+<dialog id="editor">
+ <form id="studyForm">
+  <h2 id="editorTitle">新建学习集</h2>
+  <label for="studyName">学习集名称</label>
+  <input id="studyName" autocomplete="off" placeholder="输入名称，或选择文件夹自动填写" required maxlength="80">
+  <label for="pickFolder" id="folderLabel">存储位置</label>
+  <div class="location"><span id="folderName"></span><button type="button" id="useDefault" hidden>恢复默认</button><button type="button" id="pickFolder">选择文件夹</button></div>
+  <label id="scanOption"><input type="checkbox" id="scan" checked> 同时加入此文件夹及子文件夹内的 PDF</label>
+  <p id="folderHelp"></p>
+  <div class="error" id="formError" role="alert"></div>
+  <footer><button id="cancelStudy" type="button">取消</button><button id="saveStudy" class="primary" type="submit">创建</button></footer>
+ </form>
+</dialog>
+<dialog id="detach">
+ <h2>从学习集移除文档？</h2>
+ <b id="detachName"></b>
+ <p>保留磁盘上的原文件。重新添加同一路径时，会恢复上次的阅读位置。</p>
+ <footer><button id="keep">取消</button><button id="confirmRemove" class="danger">移除</button></footer>
+</dialog>
+<dialog id="mcpAccess" aria-labelledby="mcpTitle">
+ <h2 id="mcpTitle">连接本机 AI</h2>
+ <div id="mcpInfo"></div>
+ <p>本机已连接的 MCP 客户端可以读取授权范围内的卡片文字、演示源码和层级，直接添加卡片。导入本机图片、修改、移动、整理或删除前会请你确认。</p>
+ <p>不回传 PDF 或图片文件。AI 客户端可能将笔记发给模型服务。演示需手动运行。手动切换学习集或退出后自动关闭授权。</p>
+ <div id="mcpOptions">
+  <button id="mcpBranch"><b>仅选中分支</b><span id="mcpChoice"></span></button>
+  <button id="mcpMap"><b>整个脑图</b><span id="mcpStudy"></span></button>
+  <button id="mcpLibrary"><b>管理学习集</b><span>查看列表、确认新建或切换，读写当前整图</span></button>
+ </div>
+ <footer><button id="mcpDismiss">关闭窗口</button><button id="mcpStop" class="danger" hidden>停止授权</button></footer>
+</dialog>
+<dialog id="mcpReview" aria-labelledby="mcpReviewTitle">
+ <h2 id="mcpReviewTitle">确认 AI 修改</h2>
+ <div id="mcpSummary"></div>
+ <section id="mcpDiff"></section>
+ <footer><button id="mcpReject" autofocus>拒绝</button><button id="mcpApprove" class="primary">应用整批修改</button></footer>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<script type="module" src="app.js"></script></html>

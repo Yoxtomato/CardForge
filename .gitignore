@@ -1,0 +1,42 @@
+# Installed dependencies and generated output
+node_modules/
+/dist/
+/release/
+/artifacts/
+*.tsbuildinfo
+__pycache__/
+.venv/
+*.py[cod]
+
+# Local app data, private studies, test runs and secrets
+/.tmp/
+/学习集/
+*.sqlite*
+*.db
+*.db-*
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+.npmrc
+
+# Local notes and archives
+/AGENTS.override.md
+/docs/PROGRESS.md
+/docs/research/
+/docs/reference/
+/study/local/
+*.zip
+*.dmg
+*.exe
+*.msi
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

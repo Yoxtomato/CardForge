@@ -1,0 +1,109 @@
+#noteTools{display:flex;align-items:center;gap:2px;margin-left:5px;font-size:13px}
+#undoCard,#redoCard{font:21px/1 "Segoe UI Symbol",sans-serif;padding:4px 7px}
+button:disabled,button:disabled:hover{color:#abb6c8;background:none;cursor:default}
+#cover p{font-size:13px;margin:0 0 7px;color:#6b7f96}
+#cover h1{margin-bottom:10px}
+.card.note{width:244px;border:1px solid color-mix(in srgb,var(--ink) 80%,#8996ac);color:#1f2b3d;border-radius:9px;box-shadow:0 2px 5px #192c4721;font-size:14px}
+.card.note:hover{box-shadow:0 2px 7px #17254433}
+.card.note .widthGrip{position:absolute;z-index:3;top:1px;bottom:1px;right:0;width:clamp(5px,var(--grip,8px),24px);cursor:ew-resize;touch-action:none}
+.widthGrip::before{content:"";position:absolute;right:2px;top:50%;transform:translateY(-50%);height:min(24px,65%);width:3px;border-radius:3px;background:#456bd9;opacity:0}
+.card.note:is(:hover,.active,.resizing) .widthGrip::before{opacity:.64}
+.card.note .widthGrip:hover::before,.card.note.resizing .widthGrip::before{opacity:1;background:#2356e5}
+.card.note.resizing{outline:2px solid #3673e5;outline-offset:0}
+#map.resizingNote,#map.resizingNote *{cursor:ew-resize!important}
+#map.resizingNote iframe{pointer-events:none}
+.widthBadge{position:fixed;z-index:2100000002;pointer-events:none;background:#22324de8;padding:5px 10px;border-radius:7px;color:white;font-size:12px;font-variant-numeric:tabular-nums}
+#noteMenu .widthInput{width:76px;user-select:text;font:inherit;color:#102840;background:#f7faff;padding:3px 6px;margin-left:6px;border:0;border-radius:4px}
+#noteMenu button:disabled{opacity:.5}
+.card.note .noteHeading,.card.note .noteText{display:block;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible;line-height:1.62;color:inherit;text-align:left}
+.card.note .noteHeading{padding:10px 14px;font-weight:600;font-size:15px;background:var(--ink)}
+.card.note .noteText{font-size:14px;padding:11px 14px 13px;text-wrap:pretty}
+.card.note .picture{display:flex;align-items:center;justify-content:center;margin:0;padding:7px;overflow:hidden}
+.card.note .picture img{display:block;object-fit:contain;max-width:100%;border-radius:4px;user-select:none}
+.card.note .missingPicture{color:#836444;background:#fff6e9;font-size:13px}
+.card.note.imageNote .noteText{padding-top:3px}
+.card.note.commentOnly{background:color-mix(in srgb,var(--ink) 83%,white)}
+.card.note.excerptNote .noteText{display:block;margin:9px 12px 0;padding:0;font-size:13px}
+.card.note.excerptNote .sourceRef{padding:8px 12px}
+.card.note.active{outline:1.7px dashed #3355df;outline-offset:-1px;box-shadow:0 3px 10px #1b33552b}
+.note.inEdit{opacity:.16}
+.card.note{touch-action:none}
+#map{cursor:default}
+#selectionBox{position:fixed;pointer-events:none;z-index:2140000000;border:1px solid #4c6aec;background:#5971ef24}
+.card.note.boxed{outline:2px dashed #3453df;outline-offset:-1px;box-shadow:0 2px 9px #1d40ab33}
+body:not(.rootDragOff) .card.note{cursor:grab}
+#map.movingRoot .card.rootNote{cursor:grabbing}
+#map.movingRoot,#map.movingRoot *{cursor:grabbing}
+#map .card.note.movingBranch{z-index:2100000000!important;outline:1.5px solid #426bf0;outline-offset:1px;box-shadow:0 5px 14px #214a9338;opacity:.91}
+#map .switch.movingBranch{z-index:2100000001!important}
+#edges path.movingBranch{stroke:#5279eb}
+#map.placingBranch .card.note.movingBranch{background:#4f65dc0d;border-color:transparent;box-shadow:none;outline:2px solid #5267da}
+#map.placingBranch .card.note.movingBranch>*{visibility:hidden}
+.dropZone,.dropMarker,.dropHint{position:fixed;pointer-events:none;z-index:2110000000}
+.dropZone,.dropHint{color:white;white-space:nowrap;padding:6px 13px;border-radius:7px;background:#275ed3;box-shadow:0 3px 12px #132a5236;font-weight:500;font-size:13px}
+.dropZone{top:62px;background:#232d40de;padding:12px 38px;border-radius:10px}
+.dropZone.ready{background:#285bda;outline:2px solid white}
+.dropHint[data-drop=child]{background:#14865a}
+.dropHint[data-drop=invalid]{background:#b43b31}
+.dropHint[data-drop=stay]{background:#495467}
+.dropMarker{background:#3263ee;border-radius:3px;box-shadow:0 0 0 1px #fff}
+.dropMarker[data-drop=child],.dropMarker[data-drop=invalid]{border:2px solid #159660;border-radius:10px;background:#39cf8415}
+.dropMarker[data-drop=invalid]{border-color:#d05442;background:#eb624215}
+.dropMarker[data-drop=before]:before,.dropMarker[data-drop=after]:before{content:'';position:absolute;left:-4px;top:-3px;border-radius:50%;width:9px;height:9px;background:#3263ee;box-shadow:0 0 0 1px white}
+.noteSwitch{box-shadow:inset 0 0 0 1.4px #96a8c0;color:#516e96}
+.noteOutline .label{min-width:0;text-overflow:ellipsis}
+#noteMenu,#quickAdd,#noteEditor{position:fixed;z-index:4}
+#noteMenu{display:flex;align-items:center;background:#28282a;border-radius:8px;box-shadow:0 4px 12px #1629402b;padding:2px 3px;color:#fff;font-size:13px;white-space:nowrap}
+#noteMenu:after{position:absolute;top:100%;left:var(--tip);transform:translateX(-50%);content:'';border:7px solid transparent;border-top-color:#28282a}
+#noteMenu.below:after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#28282a}
+#noteMenu button{height:30px;padding:0 12px;border-radius:5px}
+#noteMenu button+button:not(.swatch){border-left:1px solid #ffffff32;border-radius:0}
+#noteMenu button:hover{background:#49494e;color:white}
+#noteMenu #deleteCard:hover{background:#a33e3b}
+#noteMenu #moreCards{font-size:20px}
+#noteMenu .swatch{width:21px;height:21px;margin:4px;padding:0;border-radius:50%;color:#253757;font-weight:600}
+#noteMenu .swatch:hover{outline:2px solid white}
+#quickAdd{display:flex;gap:7px}
+#quickAdd button{display:grid;place-items:center;width:22px;height:22px;border:1.5px solid #3c5ae0;background:white;color:#2945d1;border-radius:50%;padding:0;box-shadow:0 1px 4px #31467c1a}
+#quickAdd svg{width:14px;fill:currentColor}
+#quickAdd button:hover{background:#3554dc;color:white}
+#noteEditor{z-index:7;overflow:hidden;background:white;border-radius:10px;outline:2px dashed #4562db;outline-offset:-1px;box-shadow:0 6px 25px #25355721}
+#noteEditor input,#noteEditor textarea{display:block;font:inherit;font-size:15px;line-height:1.6;background:transparent;color:#202b41;outline:none;border:0;width:100%;resize:none;padding:11px 14px;user-select:text;scrollbar-width:thin}
+#noteEditor input{font-weight:600;background:var(--tint);text-overflow:ellipsis}
+#noteEditor input::placeholder,#noteEditor textarea::placeholder{color:#4c576da6;font-weight:400}
+#noteEditor textarea{min-height:68px}
+#mathOptions{display:flex;justify-content:space-between;padding:4px 9px 7px;gap:5px}
+#mathOptions button{flex:1;color:#355fa0;background:#eff5fc;font-size:12px;white-space:nowrap}
+#mathOptions button:hover,#mathToggle:hover,#mathToggle[aria-expanded=true]{color:#165aca;background:#e3efff}
+#mathOptions code{margin-left:3px}
+#mathToggle{color:#305b99;font-size:12px;padding-inline:6px;white-space:nowrap}
+#mathToggle i{font:italic 16px Georgia,serif}
+#mathPanel{border-top:1px solid #e3ebf5;background:#f6f9fe;color:#213249;padding:9px 14px 10px}
+#mathCaption{font-size:11px}
+#mathCaption:not(.tooLong){color:#506b94}
+#mathPreview{max-height:20vh;margin-top:4px;line-height:1.62;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;scrollbar-width:thin;user-select:text}
+.mathInline,.mathBlock{white-space:nowrap;overflow-wrap:normal;line-height:normal;color:inherit;font-size:1em}
+.mathInline{display:inline-block;vertical-align:baseline}
+.mathBlock{display:block;width:max-content;margin:8px auto;text-align:center}
+.mathBlock:first-child{margin-top:2px}
+.mathBlock:last-child{margin-bottom:2px}
+.mathBlock .katex-display{margin:0}
+.wideMath{display:block;margin:7px 0;max-width:100%;background:#f5f8fd;border-radius:7px}
+.mathScroll{display:block;overflow:auto;scrollbar-width:thin;user-select:text;cursor:auto;padding:5px 9px}
+.mathScroll .mathInline{width:max-content}
+.expandMath{display:block;width:fit-content;margin-left:auto;font:12px/1.5 "Microsoft YaHei UI",sans-serif;color:#265ca9;padding:4px 9px;cursor:pointer}
+.expandMath:hover{color:#174184;text-decoration:underline}
+#formulaViewer{width:fit-content;max-width:94vw;padding:16px 22px 22px}
+#formulaViewer form{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#formulaViewer button{font-size:22px;line-height:1}
+#formulaViewer .mathScroll{max-height:72vh;max-width:calc(94vw - 44px);font-size:18px;outline:0;scrollbar-width:auto;padding:14px 9px}
+.mathInline .katex{font-size:1.13em}
+.mathError{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Consolas,monospace;color:#ad3225;background:#ffedeb;border-radius:3px;padding:0 3px}
+#editActions{display:flex;align-items:center;gap:3px;border-top:1px solid #edf0f4;padding:5px 7px 6px 8px;color:#637891;font-size:12px}
+#noteCount{flex:1;font-variant-numeric:tabular-nums}
+#saveNote{color:#1c67c9;font-weight:600;background:#edf5ff}
+#saveNote:hover{background:#daebff}
+#noteError,.tooLong{font-size:12px;color:#b3392a}
+#noteError:not(:empty){padding:0 14px 10px}
+@media(max-width:1080px){#noteTools{margin:0}#newStudy,#addPdf,#newCard{font-size:12px;padding-inline:5px}#lang{gap:5px;max-width:18vw}#zoom,#size{min-width:48px}#undoCard,#redoCard{padding-inline:4px}}
+@media(max-width:935px){#lang small{display:none}#lang{max-width:14vw}#undoCard,#redoCard{font-size:18px}header{font-size:13px}header button{padding-inline:4px}}

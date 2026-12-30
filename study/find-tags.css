@@ -1,0 +1,24 @@
+#cardFind{position:fixed;right:14px;top:54px;width:min(366px,94vw);z-index:10;background:white;border-radius:12px;border:1px solid #dce5f1;box-shadow:0 8px 26px #263c5d26;overflow:hidden}
+.findBar{display:flex;align-items:center;gap:2px;padding:7px 8px;border-bottom:1px solid #e7edf6}
+#findCard{display:flex;padding:6px}
+.card.note.cutPending{opacity:.48;outline:1.6px dashed #426be3}
+#noteMenu button:not(.swatch){padding-inline:9px}
+#findInput{min-width:0;flex:1;font:inherit;font-size:14px;padding:5px 6px;outline:0;border:0;user-select:text;color:#213350}
+#findCount{font-size:12px;color:#546c8c;font-variant-numeric:tabular-nums;margin-right:5px}
+.findBar button{font:17px/1 "Segoe UI",sans-serif;padding:5px 7px}
+#findResults{max-height:min(52vh,418px);overflow:auto;scrollbar-width:thin;padding:5px}
+.findHint{padding:8px;color:#677d99;font-size:13px}
+.findHit{display:block;text-align:left;width:100%;padding:9px 10px}
+.findTitle,.findDetail{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.findTitle{font-weight:600;font-size:13px}
+.findDetail{margin-top:4px;color:#5f7490;font-size:12px}
+.currentHit{background:#e6f0ff;color:#1856b4}
+.cardTags,#tagEntry{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cardTags{padding:7px 11px 10px}
+.card .cardTag,#findResults .cardTag,#tagEntry .cardTag{display:inline-block;border-radius:6px;padding:3px 7px;font-size:12px;font-weight:500;line-height:1.45;color:#245990;background:#eaf3ff;overflow-wrap:anywhere;max-width:100%;cursor:pointer}
+.card .cardTag:hover,#findResults .cardTag:hover,#tagEntry .cardTag:hover{background:#cfe4fe;color:#183f8c}
+#findResults .cardTag{margin:2px}
+#tagEntry{border-top:1px solid #eaf0f6;padding:5px 10px;max-height:90px;overflow:auto;scrollbar-width:thin}
+#noteEditor #noteTags{font-size:12px;font-weight:400;min-width:118px;flex:1;width:auto;padding:4px;line-height:1.4;background:transparent}
+#noteEditor:has(#noteTags){max-height:calc(100vh - 68px);overflow:auto;scrollbar-width:thin}
+#noteEditor:has(#noteTags) #editActions{position:sticky;bottom:0;background:white}

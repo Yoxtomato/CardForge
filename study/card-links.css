@@ -1,0 +1,20 @@
+#relations,#linkLabels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#linkLabels{z-index:2000000002}
+.relationPath{stroke:#7353bd;stroke-width:1.8;stroke-dasharray:5 5;stroke-linecap:round;fill:none}
+.linkLabel{position:absolute;top:0;left:0;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;padding:2px 8px 3px;font-size:12px;font-weight:600;color:#6045a2;background:#faf9ff;border:1px solid #bdaee6;box-shadow:0 2px 6px #52477815;border-radius:14px}
+.linkLabel:hover,.jumpChip:hover,.jumpChip:focus-visible{background:#e9e2ff;color:#462884}
+.jumpRow{padding:6px 11px 10px;display:flex;flex-wrap:wrap;gap:5px;border-top:1px solid #55489817}
+.jumpChip{background:#f1edff;color:#643fa0;display:block;max-width:100%;cursor:pointer;border-radius:6px;font-size:12px;padding:4px 7px;line-height:1.45;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#map.pickingTarget .card{cursor:crosshair}
+#map.pickingTarget .card:not(.choosingLink):hover{outline:2px dashed #8452d1}
+#map .card.choosingLink{outline:2px solid #7551c0;box-shadow:0 0 0 5px #7455c020}
+#pickTarget{position:fixed;transform:translateX(-50%);top:56px;z-index:5;background:#393254;color:white;box-shadow:0 3px 13px #2d285033;border-radius:10px;padding:5px 6px 5px 15px;font-size:13px}
+#abandonLink{margin-left:10px;color:#ebe5ff;background:#ffffff20}
+.linkPair{display:flex;align-items:center;gap:12px}
+.linkPair span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#f2f4fa;padding:10px;border-radius:8px;font-size:13px}
+.linkPair strong{color:#6c4eaf;font-size:19px}
+#linkLabel{font:inherit;width:100%;padding:10px 12px;border:1px solid #cad7e8;border-radius:8px;color:inherit;outline-color:#578cef;user-select:text}
+#linkDialog .linkOption{display:flex;align-items:center;gap:6px;cursor:pointer}
+#linkBoth{width:16px;height:16px;margin:0;accent-color:#426cce}
+#linkRemove{margin-right:auto;color:#bd3448;padding-inline:6px}
+#linkError{color:#bd3448}

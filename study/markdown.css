@@ -1,0 +1,53 @@
+.markdown{font-size:14px;line-height:1.62;color:#23324a}
+.markdown :is(h1,h2,h3,h4,h5,h6,p,pre,ul,ol,hr,blockquote,.mdCode,.mdTable){margin:9px 0}
+.markdown :is(h1,h2,h3,h4,h5,h6){color:#182c49;line-height:1.42;font-weight:650;margin-top:14px}
+.markdown h1{font-size:1.44em}
+.markdown h2{font-size:1.27em}
+.markdown h3{font-size:1.12em}
+.markdown :is(h4,h5,h6){font-size:1em}
+.markdown :is(ul,ol){padding-left:1.6em}
+.markdown li{margin:3px 0}
+.markdown li::marker{color:#366bba;font-weight:600}
+.markdown li.task{list-style:none;margin-left:-1.37em}
+.markdown :is(.taskBox,.taskDone){display:inline-flex;width:14px;height:14px;align-items:center;justify-content:center;vertical-align:-1px;border:1px solid #9bafc8;border-radius:4px;margin-right:6px;font-size:11px;line-height:1}
+.markdown .taskDone{background:#3176c6;color:white;border-color:#3176c6}
+.markdown [role=checkbox]{cursor:pointer}
+.markdown [role=checkbox]:hover{box-shadow:0 0 0 3px #5c98d936;border-color:#3176c6}
+.markdown blockquote{border-left:3px solid #749be0;border-radius:0 5px 5px 0;padding:6px 10px;background:#eff5ffa8;color:#3e5271}
+.markdown hr{border:0;border-top:1px solid #8599b165}
+.markdown strong{font-weight:650;color:#172948}
+.markdown .mdLink{color:#2068b1;text-decoration:underline;cursor:copy}
+.markdown code{font: .93em/1.6 Consolas,'Microsoft YaHei UI',monospace}
+.markdown .mdInline{padding:1px 4px;color:#9e3e53;background:#94a4bf29;border-radius:4px;white-space:break-spaces}
+.markdown .mdScroll{max-width:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#a3b5cc transparent;user-select:text;cursor:text}
+.markdown .mdCode{border-radius:7px;overflow:hidden;background:#1d2c43;color:#e6edf7}
+.markdown .mdBar{display:flex;align-items:center;justify-content:space-between;padding:5px 10px;font-size:11px;color:#b7cbe6;background:#263952}
+.markdown .mdAction{font-size:12px;cursor:pointer;font-weight:500}
+.markdown .mdAction:hover{text-decoration:underline}
+.markdown pre{padding:9px 11px;margin:0;white-space:pre;tab-size:2}
+.mdComment{color:#a6b4c6}.mdString{color:#a1e8b4}.mdKeyword{color:#d9b4ff}.mdNumber{color:#ffcb88}
+.markdown .mdTable>.mdScroll{border:1px solid #8599b155;border-radius:6px}
+.markdown table{border-spacing:0;width:max-content;min-width:100%;font-size:.95em;line-height:1.52;background:#ffffffcf}
+.markdown :is(th,td){text-align:left;padding:6px 10px;max-width:320px;white-space:normal;vertical-align:middle;overflow-wrap:break-word}
+.markdown :is(th,td)+:is(th,td){border-left:1px solid #8599b14d}
+.markdown th{background:#eaf1fb;color:#234571;font-weight:600}
+.markdown td{border-top:1px solid #8599b14d}
+.markdown tr:nth-child(even) td{background:#f4f8fcb0}
+.markdown .mdTable .mdAction{display:block;width:fit-content;margin:3px 0 0 auto;color:#2962ad}
+.markdown :is(li,blockquote)>:first-child,.markdown>:first-child{margin-top:0}
+.markdown :is(li,blockquote)>:last-child,.markdown>:last-child{margin-bottom:0}
+#tableViewer{width:fit-content;max-width:94vw;padding:16px 22px 22px}
+#tableViewer form{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#tableViewer button{font-size:22px;line-height:1}
+#tableViewer .mdScroll{max-height:72vh;max-width:calc(94vw - 44px);font-size:17px;outline:0;scrollbar-width:auto}
+#tableViewer th{position:sticky;top:0;z-index:1}
+#mdTools{display:flex;gap:2px;align-items:center;padding:4px 8px;border-bottom:1px solid #e7edf5}
+#mdTools button{font-size:12px;color:#445e80;padding:4px 7px}
+#previewToggle{margin-left:auto}
+#previewToggle[aria-pressed=true]{color:#205eaa;background:#edf5ff}
+#noteEditor{max-height:calc(100vh - 74px);overflow-y:auto;scrollbar-width:thin}
+#noteEditor #editActions{position:sticky;bottom:0;background:#fff}
+#noteEditor #noteBody{font-family:'Microsoft YaHei UI','Segoe UI',sans-serif;tab-size:2}
+#mathPreview.markdown,.card.note .noteText.markdown{white-space:normal}
+.card.note.commentOnly:has(.markdown){background:linear-gradient(to bottom,var(--ink) 5px,white 5px)}
+.card.note.excerptNote.commentOnly:has(.markdown){background:#fff}

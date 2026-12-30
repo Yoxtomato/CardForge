@@ -1,0 +1,56 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),path=require('node:path')
+const {PortableLibrary}=require('./portable-library.cjs')
+const {session}=require('./mcp-bridge.cjs')
+
+test('MCP resize validates scope, input, approval, fresh measurements and undo history',async t=>{
+  const tmp=path.resolve(__dirname,'..','.tmp')
+  fs.mkdirSync(tmp,{recursive:true})
+  const dir=fs.mkdtempSync(path.join(tmp,'study-mcp-width-'))
+  t.diagnostic(dir)
+  process.env.CARDFORGE_DATA_DIR=dir
+  const db=await PortableLibrary.open(path.join(dir,'study-library.sqlite'),path.join(dir,'学习集'))
+  t.after(()=>db.close())
+  const access=session(db,'1100')
+  const read=()=>access.prepare('cardforge_read',{}).commit(null).result
+  const submit=args=>access.prepare('cardforge_apply',args)
+  const initial=read()
+  const ids=['1110','1111']
+  const size=(width,targets=ids,branchId='1110')=>({
+    studyId:'zh',revision:initial.revision,requestId:'check',branchId,
+    operations:[{type:'resize',ids:targets,width}]
+  })
+  for(const width of [139,1201,384.5,'360',null,'smallest',true])assert.throws(()=>submit(size(width)),/宽度/)
+  for(const list of [[],['1111','1111'],[1110],Array.from({length:51},(_,i)=>String(i))])
+    assert.throws(()=>submit(size('auto',list)),/不同的卡片/)
+  for(const id of ['1120','1200','unknown'])assert.throws(()=>submit(size(400,['1111',id])),/指定分支/)
+  assert.throws(()=>submit(size('auto',ids,null)),/授权范围/)
+  assert.throws(()=>submit({...size(400),operations:[...size(400).operations,{type:'delete',id:'1111'}]}),/单独/)
+  const request=size('widest')
+  const task=submit(request)
+  for(const width of [undefined,1201,139,400.5])assert.throws(()=>task.commit(null,width),/测量/)
+  assert.throws(()=>task.commit(null,455,true),/变化/)
+  assert.deepEqual(read(),initial)
+  const {result}=task.commit(null,455)
+  assert.deepEqual(result.updated,ids)
+  assert.equal(result.width,455)
+  assert.ok(submit(request).cached.replayed)
+  assert.throws(()=>submit(size(456)),/requestId/)
+  const changed=read()
+  assert.deepEqual(changed.cards,initial.cards.map(c=>ids.includes(c.id)?{...c,width:455}:c))
+  const noop={...size(455),revision:changed.revision,requestId:'same'}
+  assert.ok(submit(noop).commit(null,455,true).result.unchanged)
+  assert.ok(submit(noop).cached.replayed)
+  assert.equal(read().revision,changed.revision)
+  const pending=submit({...size('auto'),requestId:'reset',revision:changed.revision})
+  db.card('zh',{type:'undo'})
+  assert.deepEqual(read().cards,initial.cards)
+  assert.throws(()=>pending.commit(),/变化/)
+  db.card('zh',{type:'redo'})
+  assert.deepEqual(read().cards,changed.cards)
+  db.card('zh',{type:'edit',id:'1111',demoHtml:'<p>Example</p>'})
+  const demo={...size(319),requestId:'demo',revision:read().revision}
+  assert.throws(()=>submit(demo),/320/)
+  assert.throws(()=>submit({...demo,operations:size('narrowest').operations}).commit(null,319),/测量/)
+})

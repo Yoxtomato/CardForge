@@ -1,0 +1,26 @@
+{
+  "name": "cardforge",
+  "version": "0.7.0",
+  "license": "MIT",
+  "private": true,
+  "description": "A local Windows workspace for PDF reading and editable mind maps",
+  "type": "module",
+  "main": "study/main.cjs",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
+    "start": "electron .",
+    "test": "node --test study/*.test.cjs study/*.test.mjs",
+    "check:desktop": "powershell.exe -NoProfile -File study/check.ps1"
+  },
+  "dependencies": {
+    "katex": "0.19.4",
+    "marked": "17.0.5",
+    "pdfjs-dist": "6.3.289"
+  },
+  "devDependencies": {
+    "electron": "42.11.3"
+  }
+}

@@ -1,0 +1,20 @@
+#pages .pdfHighlight{position:absolute;pointer-events:none;user-select:none;background:var(--highlight);opacity:.73;mix-blend-mode:multiply;border-radius:1.5px}
+#pages span.presetMark{opacity:.28}
+#pages mark.pdfHighlight{opacity:.97;box-shadow:inset 0 -1.7px color-mix(in srgb,var(--highlight),#926213 43%);animation:focusMark .65s ease-out}
+@keyframes focusMark{from{outline:2px solid #dd8c22a3;outline-offset:2px}to{outline:0 solid transparent;outline-offset:0}}
+#pages .textLayer.overExcerpt span{cursor:pointer}
+#pages .page[data-no-text]::after{content:'本页无可选文字';position:absolute;top:7px;right:8px;font-size:11px;color:#62738a;background:#f2f5f9dd;border-radius:5px;padding:3px 6px;pointer-events:none}
+#excerptMenu{position:fixed;display:flex;align-items:center;gap:0;z-index:11;padding:3px 5px;color:#fff;background:#292a30;border:1px solid #15162330;box-shadow:0 4px 14px #1c274533;border-radius:9px;white-space:nowrap;font-size:13px}
+#excerptMenu::before{content:'';position:absolute;left:var(--tail);bottom:100%;border:7px solid transparent;border-bottom-color:#292a30;transform:translateX(-50%)}
+#excerptMenu.above::before{bottom:auto;top:100%;border-bottom-color:transparent;border-top-color:#292a30}
+#excerptMenu button{height:28px;padding:0 9px;border-radius:5px}
+#excerptMenu button:not(.excerptColor):hover{background:#ffffff26;color:#fff}
+#excerptColors .excerptColor:hover{box-shadow:0 0 0 2px #ffffff50}
+#excerptMenu button+button:not(.excerptColor),#excerptColors{border-left:1px solid #ffffff29}
+#makeExcerpt{font-weight:600;color:#ffeda3}
+#excerptColors{display:flex;align-items:center;padding:0 3px;gap:2px}
+#excerptColors .excerptColor{padding:0;border-radius:50%;width:16px;height:16px;margin:0 3px;background:var(--ink)}
+#excerptColors .excerptColor[aria-pressed=true]{outline:1.5px solid #fff;outline-offset:2px}
+.card.note .sourceRef{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.card.note.excerptNote.commentOnly{background:#fff}
+.card.note.excerptNote.commentOnly::before{content:'';display:block;height:5px;background:var(--ink)}

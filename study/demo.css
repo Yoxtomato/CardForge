@@ -1,0 +1,34 @@
+/* The inline stage and enlarged popover share a single browsing context. */
+.card.note.demoNote{width:452px}
+.demoHost{height:335px;width:100%;color:#29415f}
+.demoHost .demoStage{position:static;inset:auto;margin:0;padding:0;display:flex;flex-direction:column;width:100%;height:100%;color:inherit;background:#fff;border:0;font:13px "Microsoft YaHei UI",sans-serif}
+.demoHost .demoStage:popover-open{position:fixed;inset:0;margin:auto;width:min(1120px,92vw);height:88vh;max-width:none;max-height:none;border-radius:14px;box-shadow:0 24px 80px #14253c42;cursor:default}
+.demoStage:popover-open::backdrop{background:#11223c70;backdrop-filter:blur(3px)}
+.demoBar{display:flex;gap:4px;align-items:center;padding:5px 9px;border-bottom:1px solid #e6eff7}
+.demoStage:popover-open .demoBar{padding:10px 14px}
+.demoBadge{font-weight:600;color:#264b78;padding-left:5px}
+.demoStatus{flex:1;font-size:12px;color:#617890;margin-left:4px}
+.demoBar button,#demoToggle,#demoSample{color:#245f9e;font-size:12px;white-space:nowrap;border-radius:6px}
+.demoBar button,.demoHelp{padding:6px 10px}
+.demoBar .demoStop{background:#fff1ed;color:#993e29}
+.demoViewport{position:relative;flex:1;min-height:0}
+.demoViewport iframe{display:block;width:100%;height:100%;border:0;background:white;cursor:auto}
+.demoIdle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;height:100%;background:radial-gradient(#b0cce788 .7px,transparent .9px) center/14px 14px,#f6faff}
+.demoIdle span{font-size:12px;color:#607993}
+.demoIdle svg{width:132px;color:#6098cc}
+.demoIdle .demoRun{font-size:14px;padding:9px 19px;background:#2367bb;color:white;border-radius:9px;box-shadow:0 3px 6px #285c9529}
+.demoIdle .demoRun:hover{background:#19559f;color:white}
+.demoError{padding:7px 12px;background:#fff2e9;color:#9e4228;font-size:12px;overflow-wrap:anywhere;max-height:72px;overflow:auto;user-select:text}
+#demoToggle{padding-inline:6px}
+#demoToggle[aria-expanded=true],#demoToggle.attached{background:#e3efff}
+#demoToggle.attached::after{content:' •'}
+#noteEditor:has(#demoPanel:not([hidden])){max-height:calc(100vh - 68px);overflow:auto;scrollbar-width:thin}
+#demoPanel{border-top:1px solid #e2eaf3;background:#f4f8fd;padding:0 12px}
+#demoPanel>div:first-child{display:flex;align-items:center;gap:8px;height:36px;color:#274164;font-size:13px}
+#demoPanel span{font-size:12px;flex:1;color:#627997}
+#demoPanel #demoSource{resize:vertical;padding:10px 12px;border:1px solid #d2deef;background:white;color:#223755;font:13px/1.55 Consolas,monospace;white-space:pre;tab-size:2;min-height:86px;height:min(36vh,310px);border-radius:7px}
+#demoPanel #demoSource:focus{border-color:#5d9ddf}
+#demoPanel .demoHelp{font-size:12px;color:#617990;padding:7px 0}
+#demoSample:disabled{color:#8497ad}
+#noteCount{white-space:nowrap;font-size:11px}
+#noteEditor:has(#demoPanel:not([hidden])) #editActions{position:sticky;bottom:0;background:white}
