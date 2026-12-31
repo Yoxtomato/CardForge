@@ -3,7 +3,7 @@ import {createLocalReader} from './local-reader.mjs'
 import {setupExcerpts} from './excerpt.mjs'
 import {setupLibrary,showList,notify} from './library-ui.mjs'
 import {createNotes} from './notes.mjs'
-import {zoomSpeed} from './preferences.mjs'
+import {zoomSpeed,wheelPan} from './preferences.mjs'
 import {setupMcp} from './mcp-ui.mjs'
 pdf.GlobalWorkerOptions.workerSrc=new URL('../node_modules/pdfjs-dist/build/pdf.worker.mjs',import.meta.url).href
 const $=id=>document.getElementById(id), map=$('map'),scroll=$('pages'),reader=$('reader')
@@ -146,9 +146,33 @@ function home(){
 function scale(v,x=mid(),y=map.clientHeight/2){
  const next=clamp(v,.09,3.6);dx=x-(x-dx)*next/z;dy=y-(y-dy)*next/z;z=next;draw()
 }
+// Some wheel events omit the button mask. Track only presses on the canvas.
+let heldButtons=0
+map.addEventListener('pointerdown',e=>{heldButtons=e.buttons},true)
+function releaseButtons(){heldButtons=0}
+document.addEventListener('pointerup',releaseButtons,true)
+document.addEventListener('pointercancel',releaseButtons,true)
+window.addEventListener('blur',releaseButtons)
 map.onwheel=e=>{
  e.preventDefault()
- if(notes.dragging())return
+ const buttons=e.buttons||heldButtons
+ const pan=wheelPan(e,buttons)
+ if(pan){
+  const {vertical,delta}=pan
+  if(!delta)return
+  if(buttons&3){
+   if(!notes.startWheelPan())return
+   // Once the wheel wins, ignore pointer drift and the release context menu.
+   moved=true;pressedCard=null;drag=null;map.classList.remove('drag')
+  }else if(notes.dragging()||drag)return
+  notes.hideTools()
+  const unit=e.deltaMode===1?16:e.deltaMode===2?(vertical?map.clientHeight:map.clientWidth):1
+  if(vertical)dy-=delta*unit
+  else dx-=delta*unit
+  draw()
+  return
+ }
+ if(buttons&3||notes.dragging())return
  notes.hideTools()
  scale(z*Math.exp(-e.deltaY*.0014*zoomSpeed()),e.clientX,e.clientY-map.offsetTop)
 }
@@ -362,7 +386,7 @@ async function chooseBook(item,jump=null){
 }
 async function display(state){
  workspaceShift=0
- moved=false;drag=null;pressedCard=null
+ moved=false;drag=null;pressedCard=null;releaseButtons()
  notes.clear()
  ui.dismiss()
  clearTimeout(timer);clearTimeout(saveTimer)

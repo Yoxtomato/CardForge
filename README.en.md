@@ -10,12 +10,12 @@ Read a PDF and build a mind map beside it. Follow a card back to the sentence it
 
 ## Try it on Windows
 
-1. Download **CardForge-0.7.0-Windows-x64.zip** from [Releases](https://github.com/Yoxtomato/CardForge/releases/tag/v0.7.0). The archive includes the desktop runtime. The interface is currently in Simplified Chinese.
+1. Download **CardForge-0.7.1-Windows-x64.zip** from [Releases](https://github.com/Yoxtomato/CardForge/releases/latest). The archive includes the desktop runtime. The interface is currently in Simplified Chinese.
 2. Extract the **entire** archive into a new, writable folder. Open the CardForge directory and double-click **启动CardForge.cmd**. The app is a preview with no installer or automatic updater.
 3. Click a card in the sample map to see its source. Drag across a sentence in the PDF and click **摘录** to save it. Select a card first and choose **摘录为子卡** to place the new note beneath it.
 4. Double-click a card to edit. Press **Ctrl+Enter** to save or **Esc** to cancel. Press **Ctrl+Z** to undo a change.
 
-To verify the download, compare the output of `Get-FileHash .\CardForge-0.7.0-Windows-x64.zip` in PowerShell with the SHA-256 value in the release. The project does not currently sign its archives.
+To verify the download, compare the output of `Get-FileHash .\CardForge-0.7.1-Windows-x64.zip` in PowerShell with the SHA-256 value in the release. The project does not currently sign its archives.
 
 ## Work on the map
 

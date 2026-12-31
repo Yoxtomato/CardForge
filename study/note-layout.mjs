@@ -42,6 +42,59 @@ export function layoutNotes(nodes, closed, keep = null) {
 // Run a drop on geometry alone. The live tree stays unchanged until SQLite
 // commits, so a failed write or a cancelled drag cannot displace other cards.
 export function planMove(nodes, closed, root, x, y, roots=[root]) {
+  const positions=[{id:root.id,x,y}]
+  for(const n of roots)if(n!==root)positions.push({id:n.id,x:n.x+(x-root.x),y:n.y+(y-root.y)})
+  return planPositions(nodes,closed,positions)
+}
+
+// Project all directions onto one axis, with the destination at the low end.
+// Each tree travels as a unit. Only visible card faces can block another tree.
+export function planAlignment(nodes,closed,selection,direction){
+  const roots=[...selection].filter(n=>!n.up)
+  if(roots.length<2)return null
+  const column=direction==='alignLeft'||direction==='alignRight'
+  const end=direction==='alignRight'||direction==='alignDown'
+  const [axis,size,cross,span]=column?['x','w','y','h']:['y','h','x','w']
+  const front=n=>end?-n[axis]-n[size]:n[axis]
+  const edge=roots.reduce((a,n)=>Math.min(a,front(n)),Infinity)
+  const groups=new Map(roots.map(n=>[n,{distance:front(n)-edge,faces:[]}]))
+  const fixed={distance:0,faces:[]}
+  function measure(n,group){
+    const start=front(n)
+    group.faces.push({start,stop:start+n[size],lo:n[cross],hi:n[cross]+n[span]})
+    if(!closed.has(n.id))for(const child of n.kids)measure(child,group)
+  }
+  for(const n of nodes)if(!n.up)measure(n,groups.get(n)??fixed)
+
+  // The rear card can travel at most the initial gap plus the front card's
+  // travel. Resolve shortest travel first so that chains and interleaved
+  // branches settle in one command, regardless of the order of selection.
+  const pending=new Set(groups.values())
+  let blocker=fixed
+  const eps=1e-6
+  while(pending.size){
+    let next
+    for(const group of pending){
+      if(group.distance>blocker.distance+eps){
+        for(const a of group.faces)for(const b of blocker.faces){
+          if(a.lo>=b.hi-eps||a.hi<=b.lo+eps||a.start<b.stop-eps)continue
+          group.distance=Math.min(group.distance,blocker.distance+Math.max(0,a.start-b.stop))
+        }
+      }
+      if(!next||group.distance<next.distance)next=group
+    }
+    pending.delete(next)
+    blocker=next
+  }
+  if(!roots.some(n=>groups.get(n).distance>eps))return null
+  const positions=roots.map(n=>{
+    const delta=groups.get(n).distance*(end?1:-1)
+    return {id:n.id,[axis]:n[axis]+delta,[cross]:n[cross]}
+  })
+  return planPositions(nodes,closed,positions)
+}
+
+function planPositions(nodes,closed,positions){
   const copies = new Map()
   function copy(n) {
     const twin = { id:n.id, x:n.x, y:n.y, originX:n.originX, originY:n.originY,
@@ -51,15 +104,13 @@ export function planMove(nodes, closed, root, x, y, roots=[root]) {
   }
   const geometry = nodes.map(copy)
   for (const n of nodes) copies.get(n).kids = n.kids.map(child=>copies.get(child))
-  Object.assign(copies.get(root), {originX:x, originY:y, layer:1})
-  const group=[]
-  for(const n of roots){
-    if(n===root)continue
-    const p={id:n.id,x:n.x+(x-root.x),y:n.y+(y-root.y)}
-    Object.assign(copies.get(n),{originX:p.x,originY:p.y,layer:1})
-    group.push(p)
+  const targets=new Map(positions.map(p=>[p.id,p]))
+  for(const twin of geometry){
+    const p=targets.get(twin.id)
+    if(p)Object.assign(twin,{originX:p.x,originY:p.y,layer:1})
   }
   const keep = []
   layoutNotes(geometry,closed,keep)
-  return {type:'move',id:root.id,x,y,keep,...(group.length?{group}:{})}
+  const [first,...group]=positions
+  return {type:'move',...first,keep,...(group.length?{group}:{})}
 }

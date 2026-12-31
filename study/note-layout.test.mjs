@@ -1,12 +1,68 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {layoutNotes,planMove} from './note-layout.mjs'
+import {layoutNotes,planMove,planAlignment} from './note-layout.mjs'
 
 function note(id,x,y,h,up=null){
   const node={id,originX:x,originY:y,h,w:244,kids:[],up}
   if(up)up.kids.push(node)
   return node
 }
+test('align unequal root edges, never select implicit parents, preserve other trees and skip no-ops',()=>{
+  const a=note('a',-20,0,48),b=note('b',850,230,90),other=note('c',1800,0,127)
+  const child=note('child',0,0,60,a),unselected=note('otherChild',0,0,50,other)
+  b.w=300
+  const nodes=[a,b,other,child,unselected],closed=new Set()
+  layoutNotes(nodes,closed)
+  const mixed=[a,b,child,unselected]
+  assert.equal(planAlignment(nodes,closed,[child,unselected,b],'alignRight'),null)
+  for(const [side,coords] of Object.entries({
+    Left:[[-20,0],[-20,230]],Right:[[906,0],[850,230]],
+    Up:[[-20,0],[850,0]],Down:[[-20,272],[850,230]]
+  })){
+    const action=planAlignment(nodes,closed,mixed,'align'+side)
+    assert.deepEqual([action,...action.group].map(p=>[p.x,p.y]),coords)
+    assert.deepEqual([action.id,action.group[0].id],['a','b'])
+    assert.deepEqual(action.keep,[])
+  }
+  b.originX=-20
+  layoutNotes(nodes,closed)
+  assert.equal(planAlignment(nodes,closed,mixed,'alignLeft'),null)
+})
+test('left then up closes every gap without turning the column into a row',()=>{
+  const a=note('a',0,0,60),b=note('b',310,200,80),c=note('c',-50,400,40)
+  const nodes=[b,c,a],closed=new Set()
+  layoutNotes(nodes,closed)
+  for(const side of ['Left','Up']){
+    const action=planAlignment(nodes,closed,nodes,'align'+side)
+    for(const p of [action,...action.group]){
+      Object.assign(nodes.find(n=>n.id===p.id),{originX:p.x,originY:p.y,layer:1})
+    }
+    layoutNotes(nodes,closed)
+    assert.equal(planAlignment(nodes,closed,nodes,'align'+side),null)
+    assert.deepEqual([a.x,b.x,c.x],[-50,-50,-50])
+    assert.deepEqual([a.y,b.y,c.y],side==='Left'?[0,200,400]:[0,60,140])
+  }
+})
+test('packing right and down stops at the near edge and preserves the other coordinate',()=>{
+  const a=note('a',0,0,60),b=note('b',500,12,90),c=note('c',20,300,70)
+  const nodes=[a,b,c],closed=new Set()
+  layoutNotes(nodes,closed)
+  const right=planAlignment(nodes,closed,[a,b],'alignRight')
+  assert.deepEqual([right.x,right.y],[b.x-a.w,0])
+  const down=planAlignment(nodes,closed,[a,c],'alignDown')
+  assert.deepEqual([down.x,down.y],[0,c.y-a.h])
+})
+test('unselected visible cards block a slide, folded descendants do not',()=>{
+  const a=note('a',0,0,60),b=note('b',820,0,60),child=note('child',0,0,44,a)
+  const anchor=note('anchor',-80,200,60)
+  const nodes=[a,b,child,anchor],closed=new Set()
+  const slide=()=>planAlignment(nodes,closed,[anchor,b],'alignLeft').group[0]
+  layoutNotes(nodes,closed)
+  assert.deepEqual(slide(),{id:'b',x:child.x+child.w,y:0})
+  closed.add('a')
+  layoutNotes(nodes,closed)
+  assert.deepEqual(slide(),{id:'b',x:a.w,y:0})
+})
 test('independent roots use world coordinates, make room for large edits, and recover after folding',()=>{
   const a=note('a',-120,-20,50)
   const b=note('b',200,120,45)

@@ -12,9 +12,9 @@
 
 ## 启动
 
-[**Windows x64 离线试用包**](https://github.com/Yoxtomato/CardForge/releases/tag/v0.7.0)　下载 CardForge-0.7.0-Windows-x64.zip，完整解压到新的可写目录，打开 CardForge 文件夹，双击 [启动CardForge.cmd](启动CardForge.cmd)。不需要再安装依赖。更新时先退出旧版，保留原目录和学习集。离线包附带程序及运行时，不含个人数据。首次在另一台电脑使用时，选择「打开已有文件夹」载入复制的学习集。请勿直接从压缩包运行。
+[**Windows x64 离线试用包**](https://github.com/Yoxtomato/CardForge/releases/latest)　下载 CardForge-0.7.1-Windows-x64.zip，完整解压到新的可写目录，打开 CardForge 文件夹，双击 [启动CardForge.cmd](启动CardForge.cmd)。不需要再安装依赖。更新时先退出旧版，保留原目录和学习集。离线包附带程序及运行时，不含个人数据。首次在另一台电脑使用时，选择「打开已有文件夹」载入复制的学习集。请勿直接从压缩包运行。
 
-压缩包尚未签名。可在下载目录运行 `Get-FileHash .\CardForge-0.7.0-Windows-x64.zip`，与发布页的 SHA-256 对照。应用不会自动更新，请保留原目录，以免一同移除目录下的学习集。
+压缩包尚未签名。可在下载目录运行 `Get-FileHash .\CardForge-0.7.1-Windows-x64.zip`，与发布页的 SHA-256 对照。应用不会自动更新，请保留原目录，以免一同移除目录下的学习集。
 
 **从源码启动**
 

@@ -1,4 +1,4 @@
-import {layoutNotes,planMove} from './note-layout.mjs'
+import {layoutNotes,planMove,planAlignment} from './note-layout.mjs'
 import {setupFindTags} from './find-tags.mjs'
 import {setupLinks} from './card-links.mjs'
 import {sizeCards,setCardWidth,minWidth,maxWidth,standardWidth,groupWidths} from './card-width.mjs'
@@ -699,6 +699,14 @@ export function createNotes({getView,setScene,pan,center,fit,visit,bookName,sync
     }).finally(()=>clearMove(m))
   }
   function cancelMove(){endMove(null,false)}
+  function startWheelPan(){
+    // A press arms a box or a card move before the pointer has actually
+    // travelled. Let the wheel claim that press, but never interrupt a drag.
+    if(move?.resize||move?.parts||!box.hidden)return false
+    if(move)cancelMove()
+    suppressClick=true
+    return true
+  }
   document.addEventListener('pointermove',trackMove,true)
   document.addEventListener('pointerup',e=>endMove(e,true),true)
   document.addEventListener('pointercancel',e=>endMove(e,false),true)
@@ -837,6 +845,16 @@ export function createNotes({getView,setScene,pan,center,fit,visit,bookName,sync
     position()
   }
   const widthActions={widthWidest:'按最宽',widthDefault:'标准宽度',widthNarrowest:'按最窄'}
+  const alignActions=['alignLeft','alignRight','alignUp','alignDown']
+  function alignRoots(key){
+    if(pending||draft||move||pasting||links.picking())return
+    hideTools()
+    const roots=[...group].filter(n=>!n.up)
+    if(roots.length<2)return notify('请框选至少两张没有上级的根卡片')
+    const action=planAlignment(nodes,closed(),roots,key)
+    if(!action)return notify('所选根卡片在这个方向已没有移动空间')
+    command(action)
+  }
   function matchGroupWidth(key){
     if(!group.size||pending||draft||move||pasting||links.picking())return
     hideTools()
@@ -1215,6 +1233,12 @@ export function createNotes({getView,setScene,pan,center,fit,visit,bookName,sync
     if(e.key==='Escape'&&links.picking()){links.cancel();return}
     if(e.key==='Escape'&&cutting){clearCut();api.cancelCut();hideTools();notify('已取消剪切');return}
     if(pasteAllowed(e)&&(group.size||focus())&&!window.getSelection()?.toString()){
+      for(const key of alignActions){
+        if(!matchesShortcut(e,key))continue
+        e.preventDefault()
+        if(!e.repeat)alignRoots(key)
+        return
+      }
       if(group.size)for(const key of Object.keys(widthActions)){
         if(!matchesShortcut(e,key))continue
         e.preventDefault()
@@ -1279,5 +1303,5 @@ export function createNotes({getView,setScene,pan,center,fit,visit,bookName,sync
     excerpts,locate,excerpt,
     measuredWidth(id){return nodes.find(n=>n.id===id)?.w},
     arrange,refreshBatch,busy:()=>!!(pending||draft||move||pasting||composing||links.picking()),
-    cancelMove,dragging:()=>!!move,folded:()=>[...closed()??[]]}
+    cancelMove,startWheelPan,dragging:()=>!!move,folded:()=>[...closed()??[]]}
 }

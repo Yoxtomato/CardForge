@@ -151,6 +151,7 @@ module.exports = async ({win, profile, choices, run, click, shot}) => {
     await click('[data-shortcut="edit"]')
     await run("document.querySelector('[data-shortcut=edit]').dispatchEvent(new KeyboardEvent('keydown',{bubbles:true,key:'"+key+"'}))")
   }
+  await click('#shortcutsTab')
   await bindEdit('F4')
   assert.equal(await run("document.querySelector('[data-shortcut=edit]').textContent"),'F4')
   await click('#appearanceTab')

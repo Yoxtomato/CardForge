@@ -1,6 +1,25 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {defaults,combo,restoreBindings,matches,bindingError} from './shortcuts.mjs'
+import {defaults,combo,restoreBindings,matches,bindingError,shortcutGroups} from './shortcuts.mjs'
+
+test('every shortcut belongs to exactly one category',()=>{
+  const keys=shortcutGroups.flatMap(group=>Object.keys(group.items))
+  assert.deepEqual(keys.sort(),Object.keys(defaults).sort())
+})
+
+test('root alignment binds all four arrows and can be reassigned',()=>{
+  for(const side of ['Left','Right','Up','Down']){
+    const id='align'+side, key='Arrow'+side
+    const e={key,ctrlKey:true,altKey:true}
+    assert.ok(matches(defaults,e,id))
+    assert.ok(!matches(defaults,{key},id))
+    assert.ok(!bindingError(defaults,id,combo(e)))
+    assert.match(bindingError(defaults,'new',combo(e)),/根卡片/)
+    const saved=restoreBindings({...defaults,[id]:'Ctrl+Shift+'+key})
+    assert.ok(!matches(saved,e,id))
+    assert.ok(matches(saved,{key,ctrlKey:true,shiftKey:true},id))
+  }
+})
 
 test('shortcut assignment checks conflicts and retains old preferences',()=>{
   assert.deepEqual(restoreBindings(),defaults)

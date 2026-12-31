@@ -115,6 +115,10 @@
    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>
    操作设置
   </button>
+  <button id="shortcutsTab" aria-pressed="false" aria-controls="shortcutsPanel">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h1m3 0h1m3 0h1m3 0h.1M6 12h1m3 0h1m3 0h1m3 0h.1M8 15h8"/></svg>
+   快捷键
+  </button>
   <button id="appearanceTab" aria-pressed="false" aria-controls="appearancePanel">
    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg>
    外观设置
@@ -122,30 +126,47 @@
  </div>
  <section id="operationsPanel" aria-labelledby="operationsTab">
   <h3>操作设置</h3>
+  <div class="prefScroll">
   <label class="prefRow">
    <span>左键拖动卡片<small>拖到卡片中心改层级，上下边缘排序。按住 Alt 自由放置。</small></span>
    <input id="dragRoots" type="checkbox" role="switch" checked>
   </label>
   <label class="prefRow">
-   滚轮缩放速度
+   画布缩放速度
    <select id="wheelSpeed">
     <option value="slow">慢</option>
     <option value="normal" selected>标准</option>
     <option value="fast">快</option>
    </select>
   </label>
-  <h4>快捷键<span>点击按键后输入新组合，Esc 取消</span></h4>
-  <div id="shortcutList"></div>
-  <p class="mouseTips">空白处左键框选　·　右键拖动画布　·　滚轮缩放</p>
-  <div class="prefStatus">
-   <span id="prefStatus" role="status">更改会自动保存在本机</span>
-   <button id="resetPreferences">恢复默认</button>
+  <h4>画布滚动<span>选择已用组合会交换两项操作</span></h4>
+  <div class="panSettings">
+   <label for="verticalGesture">上下滚动</label>
+   <select id="verticalGesture"></select>
+   <input id="verticalSpeed" aria-label="上下滚动速度" type="range" min="25" max="300" step="25" value="100">
+   <output id="verticalPercent" for="verticalSpeed"></output>
+   <label for="horizontalGesture">左右滚动</label>
+   <select id="horizontalGesture"></select>
+   <input id="horizontalSpeed" aria-label="左右滚动速度" type="range" min="25" max="300" step="25" value="100">
+   <output id="horizontalPercent" for="horizontalSpeed"></output>
   </div>
+  <p class="mouseTips">空白处左键框选　·　右键拖动画布　·　滚轮缩放</p>
+  </div>
+ </section>
+ <section id="shortcutsPanel" aria-labelledby="shortcutsTab" hidden>
+  <h3>快捷键</h3>
+  <div id="shortcutFilters" role="group" aria-label="快捷键分类"></div>
+  <p class="keyHelp">点击按键后输入新组合，按 Esc 取消。</p>
+  <div id="shortcutList" class="prefScroll"></div>
  </section>
  <section id="appearancePanel" aria-labelledby="appearanceTab" hidden>
   <h3>外观设置</h3>
   <p>暂时没有可调整的外观选项。</p>
  </section>
+ <div class="prefStatus">
+  <span id="prefStatus" role="status">更改会自动保存在本机</span>
+  <button id="resetPreferences" title="恢复所有操作设置和快捷键">全部恢复默认</button>
+ </div>
  <button id="closePreferences" aria-label="关闭设置" title="关闭设置 (Esc)">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
  </button>

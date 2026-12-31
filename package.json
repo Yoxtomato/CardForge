@@ -1,6 +1,6 @@
 {
   "name": "cardforge",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "license": "MIT",
   "private": true,
   "description": "A local Windows workspace for PDF reading and editable mind maps",

@@ -56,6 +56,39 @@ module.exports=async ({win,run,click,shot,wait,ready,state,reload})=>{
   await click('#fit')
   await click('#minus')
   const a=await geometry()
+  // Use Chromium's mouse down/up so we also exercise capture and release clicks.
+  async function wheelPan(button,x,y){
+    const flag=button==='left'?'leftButtonDown':'rightButtonDown'
+    const input=(type,options={})=>win.webContents.sendInputEvent({
+      type,x,y,button,clickCount:1,modifiers:type==='mouseUp'?[]:[flag],...options
+    })
+    const view=()=>run(`[document.querySelector('.note.active')?.dataset.id,
+      document.querySelectorAll('.note.boxed').length,document.querySelector('#noteMenu').hidden,
+      document.querySelector('#selectionBox').hidden]`)
+    const original=await geometry(), selection=await view()
+    mouse('mouseMove',x,y)
+    input('mouseDown')
+    await run('void 0')
+    for(const direction of [1,0]){
+      input('mouseWheel',{deltaX:0,deltaY:direction?-40:40,canScroll:true})
+      // In a hidden window Chromium may defer subsequent wheel events to
+      // the next frame. Wait for the actual movement, not a fixed delay.
+      const axis=button==='left'?'x':'y'
+      const target=original[root.id][axis==='x'?0:1]-40*direction
+      await wait(`Math.abs(document.querySelector('${node(root.id)}').getBoundingClientRect().${axis}-(${target}))<1`)
+      const next=await geometry()
+      for(const c of before.cards)delta(original[c.id],next[c.id],
+        button==='left'?-40*direction:0,button==='right'?-40*direction:0)
+      assert.equal(next.scale,original.scale)
+      assert.deepEqual(next.reader,original.reader)
+    }
+    input('mouseUp')
+    assert.deepEqual(await view(),selection)
+  }
+  const [rx0,ry0,rw,rh]=a[root.id]
+  for(const button of ['left','right'])await wheelPan(button,Math.round(rx0+rw/2),Math.round(ry0+rh/2))
+  assert.deepEqual((await snapshot()).cards,before.cards)
+  console.log('PASS mouse-wheel axes over cards, stable zoom, no release click or menu')
   await shot('drag-before')
   let release=await preview(root.id,72,-36)
   compare(a,await geometry(),72,-36)
@@ -184,6 +217,7 @@ module.exports=async ({win,run,click,shot,wait,ready,state,reload})=>{
   await shot('box-select')
   mouse('mouseUp',x2,y2)
   await wait("document.querySelector('#selectionBox').hidden && document.querySelectorAll('.boxed').length===5")
+  await wheelPan('left',x1,y1)
   const prior=await snapshot()
   release=await preview(child.id,23,12)
   release()
